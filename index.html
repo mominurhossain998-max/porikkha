@@ -32,7 +32,7 @@ m.innerHTML='<div class="c"><h2>নতুন পরীক্ষা</h2><input id
 const D=load('draft');if(D){$('ti').value=D.ti;$('mn').value=D.min;const box=document.createElement('div');box.innerHTML='<p><b>অ্যাপ থেকে '+bn(D.q.length)+'টি প্রশ্ন এসেছে</b></p><div style="max-height:260px;overflow:auto;white-space:pre-line">'+D.q.map((q,i)=>'<p>'+bn(i+1)+'. '+esc(q.t)+'<br><small>সঠিক: '+esc(q.o[q.a])+'</small></p>').join('')+'</div><button class="g" id="dx">বাদ দিন, হাতে লিখব</button>';$('qs').hidden=true;$('qs').before(box);$('dx').onclick=()=>{localStorage.removeItem('draft');teacher()}}
 $('out').onclick=()=>{localStorage.removeItem('teacher');teacher()};
 m.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>results(b.dataset.r).catch(fail));
-m.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>navigator.clipboard.writeText(link('id',b.dataset.c)).then(()=>b.textContent='কপি হয়েছে'));
+m.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const done=()=>b.textContent='কপি হয়েছে',old=()=>{const i=b.previousElementSibling;i.select();i.setSelectionRange(0,999);if(document.execCommand('copy'))done()};navigator.clipboard?navigator.clipboard.writeText(link('id',b.dataset.c)).then(done,old):old()});
 $('mk').onclick=async()=>{const btn=$('mk');try{const ti=$('ti').value.trim(),P=D?D.q:parse($('qs').value);if(!ti)throw Error('পরীক্ষার নাম দিন');btn.disabled=true;
 const t=await session('teacher'),id=Array.from(crypto.getRandomValues(new Uint8Array(9)),x=>(x%36).toString(36)).join('');
 await db(t,'exams/'+id,{owner:t.uid,title:ti,min:Math.max(1,+$('mn').value||20),neg:Math.max(0,+$('ng').value||0),q:P.map(({t,o})=>({t,o}))});
@@ -57,5 +57,6 @@ const tick=()=>{const left=Math.max(0,Math.ceil((st.end-Date.now())/1000));if($(
 if(st)return run();
 m.innerHTML='<div class="c"><h2>'+esc(x.title)+'</h2><p>প্রশ্ন '+bn(x.q.length)+'টি, সময় '+bn(x.min)+' মিনিট'+(x.neg?', ভুলে কাটা '+bn(x.neg):'')+'</p><input id="n" placeholder="তোমার নাম"><input id="r" placeholder="রোল"><button id="go">পরীক্ষা শুরু</button><p class="e" id="err"></p></div>';
 $('go').onclick=()=>{const n=$('n').value.trim(),r=$('r').value.trim();if(!n||!r)return $('err').textContent='নাম ও রোল দিন';st={n,r,a:x.q.map(()=>-1),end:Date.now()+x.min*60000};save(K,st);run()}}
+onhashchange=()=>{if(location.hash.startsWith('#imp='))location.reload()};
 (Q.get('id')?student(Q.get('id')):teacher()).catch(fail);
 </script></body></html>
