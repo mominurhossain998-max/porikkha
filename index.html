@@ -4,7 +4,7 @@ body{font-family:system-ui,sans-serif;background:#f3f5fa;color:#14213d;margin:0;
 .c{background:#fff;border-radius:14px;padding:16px;margin-bottom:12px;box-shadow:0 1px 4px #0001}
 input,textarea,button{font:inherit;width:100%;box-sizing:border-box;padding:11px;margin:5px 0;border-radius:10px;border:1px solid #c9d0e0}
 button{background:#1d4ed8;color:#fff;border:0;font-weight:600}button.g{background:#e6e9f2;color:#14213d}button:disabled{opacity:.5}
-label.o{display:flex;gap:10px;padding:9px 2px}label.o input{width:auto;margin:0}
+b{white-space:pre-line}label.o{display:flex;gap:10px;padding:9px 2px}label.o input{width:auto;margin:0}
 #tm{position:sticky;top:0;background:#14213d;color:#fff;padding:10px;border-radius:10px;text-align:center}
 table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid #ddd;padding:7px;text-align:left}small{color:#667}.e{color:#b00020}
 </style></head><body><main id="m"></main><script>
@@ -23,18 +23,20 @@ const link=(p,id)=>location.origin+location.pathname+'?'+p+'='+id;
 function parse(text){return text.trim().split(/\n\s*\n/).map((b,i)=>{const L=b.split('\n').map(x=>x.trim()).filter(Boolean),t=L.shift(),a=L.findIndex(x=>x[0]==='*'),o=L.map(x=>x.replace(/^\*\s*/,''));
 if(o.length<2||L.filter(x=>x[0]==='*').length!==1)throw Error(bn(i+1)+' নম্বর প্রশ্নে অন্তত ২টি অপশন আর ঠিক ১টি * চিহ্ন দিন');return{t,o,a}})}
 
+if(location.hash.startsWith('#imp=')){try{const b=atob(location.hash.slice(5).replace(/-/g,'+').replace(/_/g,'/'));save('draft',JSON.parse(new TextDecoder().decode(Uint8Array.from(b,c=>c.charCodeAt(0)))))}catch(e){alert('অ্যাপ থেকে প্রশ্ন আনা যায়নি')}history.replaceState(null,'',location.pathname)}
 async function teacher(){const s=await session('teacher');
 if(!s){m.innerHTML='<div class="c"><h2>শিক্ষক লগইন</h2><input id="em" type="email" placeholder="ইমেইল"><input id="pw" type="password" placeholder="পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)"><button id="in">লগইন</button><button id="up" class="g">নতুন অ্যাকাউন্ট</button><p class="e" id="err"></p></div>';
 const go=ep=>async()=>{try{keep('teacher',await auth(ep,{email:$('em').value.trim(),password:$('pw').value}));teacher()}catch(e){fail(e)}};$('in').onclick=go('signInWithPassword');$('up').onclick=go('signUp');return}
 const list=load('exams_'+s.uid)||[];
 m.innerHTML='<div class="c"><h2>নতুন পরীক্ষা</h2><input id="ti" placeholder="পরীক্ষার নাম"><input id="mn" type="number" min="1" value="20" placeholder="সময় (মিনিট)"><input id="ng" type="number" min="0" step="0.25" value="0" placeholder="ভুলে কাটা নম্বর"><small>উপরে: সময় (মিনিট), ভুল উত্তরে কাটা নম্বর। প্রতিটি প্রশ্নের পর একটি খালি লাইন দিন। সঠিক উত্তরের আগে * দিন।</small><textarea id="qs" rows="12" placeholder="৫ + ৩ = কত?\n৬\n*৮\n৯\n১০"></textarea><button id="mk">লিঙ্ক তৈরি করুন</button><p class="e" id="err"></p></div><div class="c"><h3>আমার পরীক্ষা</h3>'+(list.map(x=>'<p><b>'+esc(x.ti)+'</b></p><input readonly value="'+esc(link('id',x.id))+'"><button class="g" data-c="'+x.id+'">লিঙ্ক কপি</button><button data-r="'+x.id+'">ফলাফল দেখুন</button>').join('')||'<small>এখনো কিছু নেই</small>')+'</div><button class="g" id="out">লগআউট</button>';
+const D=load('draft');if(D){$('ti').value=D.ti;$('mn').value=D.min;const box=document.createElement('div');box.innerHTML='<p><b>অ্যাপ থেকে '+bn(D.q.length)+'টি প্রশ্ন এসেছে</b></p><div style="max-height:260px;overflow:auto;white-space:pre-line">'+D.q.map((q,i)=>'<p>'+bn(i+1)+'. '+esc(q.t)+'<br><small>সঠিক: '+esc(q.o[q.a])+'</small></p>').join('')+'</div><button class="g" id="dx">বাদ দিন, হাতে লিখব</button>';$('qs').hidden=true;$('qs').before(box);$('dx').onclick=()=>{localStorage.removeItem('draft');teacher()}}
 $('out').onclick=()=>{localStorage.removeItem('teacher');teacher()};
 m.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>results(b.dataset.r).catch(fail));
 m.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>navigator.clipboard.writeText(link('id',b.dataset.c)).then(()=>b.textContent='কপি হয়েছে'));
-$('mk').onclick=async()=>{const btn=$('mk');try{const ti=$('ti').value.trim(),P=parse($('qs').value);if(!ti)throw Error('পরীক্ষার নাম দিন');btn.disabled=true;
+$('mk').onclick=async()=>{const btn=$('mk');try{const ti=$('ti').value.trim(),P=D?D.q:parse($('qs').value);if(!ti)throw Error('পরীক্ষার নাম দিন');btn.disabled=true;
 const t=await session('teacher'),id=Array.from(crypto.getRandomValues(new Uint8Array(9)),x=>(x%36).toString(36)).join('');
 await db(t,'exams/'+id,{owner:t.uid,title:ti,min:Math.max(1,+$('mn').value||20),neg:Math.max(0,+$('ng').value||0),q:P.map(({t,o})=>({t,o}))});
-await db(t,'keys/'+id,P.map(x=>x.a));save('exams_'+t.uid,[{id,ti},...list]);teacher()}catch(e){btn.disabled=false;fail(e)}}}
+await db(t,'keys/'+id,P.map(x=>x.a));save('exams_'+t.uid,[{id,ti},...list]);localStorage.removeItem('draft');teacher()}catch(e){btn.disabled=false;fail(e)}}}
 
 async function results(id){const s=await session('teacher'),[x,k,R]=await Promise.all([db(s,'exams/'+id),db(s,'keys/'+id),db(s,'results/'+id)]);
 const L=Object.values(R||{}).map(r=>{let ok=0,no=0;k.forEach((a,i)=>{const v=r.a?r.a[i]:-1;if(v===a)ok++;else if(v>=0)no++});return{...r,ok,no,s:Math.round((ok-no*x.neg)*100)/100}}).sort((a,b)=>b.s-a.s);
