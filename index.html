@@ -55,8 +55,8 @@ const send=async()=>{if(sent)return;sent=true;$('sb').disabled=true;try{const t=
 $('sb').onclick=()=>{if(confirm('উত্তর জমা দেবেন?'))send()};
 const tick=()=>{const left=Math.max(0,Math.ceil((st.end-Date.now())/1000));if($('tm'))$('tm').textContent=left?'বাকি সময় '+bn(Math.floor(left/60))+':'+bn(String(left%60).padStart(2,'0')):'সময় শেষ';if(!left){m.querySelectorAll('input').forEach(i=>i.disabled=true);send()}};timer=setInterval(tick,1000);tick()};
 if(st)return run();
-m.innerHTML='<div class="c"><h2>'+esc(x.title)+'</h2><p>প্রশ্ন '+bn(x.q.length)+'টি, সময় '+bn(x.min)+' মিনিট'+(x.neg?', ভুলে কাটা '+bn(x.neg):'')+'</p><input id="n" placeholder="তোমার নাম"><input id="r" placeholder="রোল"><input id="cl" placeholder="শ্রেণি"><input id="sec" placeholder="শাখা"><button id="go">পরীক্ষা শুরু</button><p class="e" id="err"></p></div>';
-$('go').onclick=()=>{const n=$('n').value.trim(),r=$('r').value.trim(),cl=$('cl').value.trim(),sec=$('sec').value.trim();if(!n||!r||!cl||!sec)return $('err').textContent='নাম, রোল, শ্রেণি ও শাখা দিন';st={n,r,cl,sec,a:x.q.map(()=>-1),end:Date.now()+x.min*60000};save(K,st);run()}}
+m.innerHTML='<div class="c"><h2>'+esc(x.title)+'</h2><p>প্রশ্ন '+bn(x.q.length)+'টি, সময় '+bn(x.min)+' মিনিট'+(x.neg?', ভুলে কাটা '+bn(x.neg):'')+'</p><input id="cl" placeholder="শ্রেণি"><input id="sec" placeholder="শাখা"><input id="n" placeholder="তোমার নাম"><input id="r" placeholder="রোল"><button id="go">পরীক্ষা শুরু</button><p class="e" id="err"></p></div>';
+$('go').onclick=()=>{const n=$('n').value.trim(),r=$('r').value.trim(),cl=$('cl').value.trim(),sec=$('sec').value.trim();if(!n||!r||!cl||!sec)return $('err').textContent='শ্রেণি, শাখা, নাম ও রোল দিন';st={n,r,cl,sec,a:x.q.map(()=>-1),end:Date.now()+x.min*60000};save(K,st);run()}}
 onhashchange=()=>{if(location.hash.startsWith('#imp='))location.reload()};
 (Q.get('id')?student(Q.get('id')):teacher()).catch(fail);
 </script></body></html>
